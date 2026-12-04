@@ -48,7 +48,17 @@
   <section class="row">
     <h2 class="label"><span class="num">03</span>Contact</h2>
     <div class="body">
-      <p>For any questions, contact <a href="mailto:me@samarabea.ch">me@samarabea.ch</a>.</p>
+      <p>For any questions, contact <a id="contact-email" data-u="em" data-d="hc.aebaramas">me [at] samarabea [dot] ch</a>.</p>
+      <script>
+        /* Builds the address in the browser so it never appears in the HTML for scrapers. */
+        (function () {
+          var a = document.getElementById('contact-email');
+          var r = function (s) { return s.split('').reverse().join(''); };
+          var e = r(a.dataset.u) + '@' + r(a.dataset.d);
+          a.href = 'mailto:' + e;
+          a.textContent = e;
+        })();
+      </script>
     </div>
   </section>
 </main>
