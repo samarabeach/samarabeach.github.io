@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résumé · Samara Beach</title>
+<meta name="description" content="Résumé of Samara Beach, a data and policy analyst based in Washington, D.C.">
+<script>try { var m = localStorage.getItem('site-mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* Résumé-only additions, built on the site's existing tokens. Could move into site.css. */
+  .hero .lede { color: var(--color-fg-muted); }
+  .jobs { list-style: none; margin: 0; padding: 0; }
+  .jobs > li { padding: 0 0 22px; margin: 0 0 22px; border-bottom: 1px solid var(--hairline); }
+  .jobs > li:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 16px; }
+  .job-head .ref-title { font-size: 19px; }
+  .when { font-size: 13px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .role { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; margin-top: 4px; font-size: 15px; font-weight: 500; }
+  .role + .role { margin-top: 0; }
+  .act { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; }
+  .bullets { margin: 10px 0 0; padding: 0; list-style: none; }
+  .bullets li { position: relative; padding-left: 18px; margin: 0 0 6px; font-size: 15px; line-height: 1.5; }
+  .bullets li::before { content: "–"; position: absolute; left: 0; color: var(--skin-accent); font-weight: 700; }
+  .skills { display: grid; grid-template-columns: 7.5rem 1fr; gap: 10px 16px; margin: 0; }
+  .skills dt { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--skin-accent); padding-top: 3px; }
+  .skills dd { margin: 0; font-size: 15px; }
+  @media (max-width: 520px) { .skills { grid-template-columns: 1fr; gap: 2px; } .skills dd { margin-bottom: 10px; } }
+  @page { size: letter; margin: 0.35in 0.5in 0.3in; }
+  @media print {
+    html, body { background: #fff !important; color: #111 !important; }
+    body { font-size: 8.6pt; line-height: 1.25; }
+    .site { padding: 0; max-width: none; }
+    .site-nav { margin-bottom: 7pt; border-bottom-width: 1.5pt; }
+    .site-nav .site-links, .site-nav .mode, .print-hide, .hero .lede, .site-foot { display: none !important; }
+    .site-brand { padding: 0 0 4pt; font-size: 9pt; }
+    .site-nav::after { content: "Washington, D.C. · me@samarabea.ch · samarabea.ch"; font-size: 8.5pt; color: #555; padding-bottom: 4pt; align-self: flex-end; }
+    .hero { margin-bottom: 5pt; }
+    .hero h1 { font-size: 24pt; }
+    .row { padding: 3pt 0 5pt; border-top-width: 1.5pt; }
+    .row > .label { grid-column: 1 / 3; font-size: 8.5pt; }
+    .row > .body { grid-column: 3 / -1; max-width: none; }
+    .row p { margin-bottom: 0; }
+    .jobs > li { padding-bottom: 3pt; margin-bottom: 3pt; break-inside: avoid; }
+    .job-head .ref-title, .ref-title { font-size: 10pt; }
+    a.ref-title::after, .print-hide-inline { display: none; content: none; }
+    .ref-meta { font-size: 8.1pt; margin-top: 0; line-height: 1.25; }
+    .role { font-size: 8.6pt; margin-top: 0; line-height: 1.25; }
+    .when { font-size: 8.5pt; }
+    .bullets { margin-top: 2pt; }
+    .bullets li { font-size: 8.5pt; line-height: 1.22; margin-bottom: 1pt; padding-left: 11pt; }
+    .refs li { padding-bottom: 0; margin-bottom: 0; }
+    .tag { font-size: 7pt; margin-bottom: 1pt; }
+    .skills { gap: 2pt 10pt; grid-template-columns: 5rem 1fr; }
+    .skills dt { font-size: 7pt; padding-top: 1pt; }
+    .skills dd { font-size: 8.6pt; }
+    .contact-row { display: none !important; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="site">
+
+<nav class="site-nav" aria-label="Site">
+  <a class="site-brand" href="index.html">Samara Beach</a>
+  <div class="site-links">
+    <a class="site-link" href="index.html">Home</a>
+    <a class="site-link" href="research.html">Research</a>
+    <a class="site-link" href="chart_portfolio.html">Economic Chart Portfolio</a>
+    <a class="site-link" href="resume.html" aria-current="page">Résumé</a>
+  </div>
+  <div class="mode" role="group" aria-label="Color mode">
+    <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-mode="light" aria-pressed="false">Light</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <h1>Résumé<span class="dot">.</span></h1>
+    <p class="lede">Data and policy analyst in Washington, D.C., turning administrative, economic and electoral data into clear analysis for decision-makers.</p>
+  </header>
+
+  <section class="row">
+    <h2 class="label"><span class="num">01</span>Summary</h2>
+    <div class="body">
+      <p>Data and policy analyst with 4+ years of experience across DC government, a U.S. Senate campaign committee and the Federal Reserve Board. Experienced in economic forecasting, program and regulatory analysis, and real-time electoral data, and in turning technical work into briefings for nontechnical audiences.</p>
+      <p class="print-hide"><a class="go" href="Samara_Beach_Resume.pdf" download>Download PDF</a></p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2 class="label"><span class="num">02</span>Experience</h2>
+    <div class="body">
+      <ol class="jobs">
+        <li>
+          <div class="job-head">
+            <span class="ref-title">DC Department of Employment Services</span>
+            <span class="when">Oct. 2026 – Present</span>
+          </div>
+          <span class="ref-meta">Office of Unemployment Compensation</span>
+          <div class="role"><span>Business Analyst, Unemployment Insurance Tax</span></div>
+          <ul class="bullets">
+            <li>Conduct program analysis for the District’s unemployment insurance tax operations, identifying trends and issues and summarizing them for supervisors.</li>
+            <li>Review new and existing regulations and directives for their impact on program objectives, policies and operations.</li>
+          </ul>
+        </li>
+
+        <li>
+          <div class="job-head">
+            <span class="ref-title">Democratic Senatorial Campaign Committee</span>
+            <span class="when">Sept. 2026 – Oct. 2026</span>
+          </div>
+          <span class="ref-meta">Data &amp; Analytics</span>
+          <div class="role"><span>Early Vote Analyst</span></div>
+          <ul class="bullets">
+            <li>Reported on incoming ballot requests and early votes, supporting successful campaigns in Michigan, Ohio, Iowa and Alaska.</li>
+            <li>Built dashboards tracking ballot actions across key Senate races, allowing analysts to brief campaign stakeholders quickly.</li>
+            <li>Wrote a memo projecting the progression of early voting in the 2026 Texas Senate race for campaign stakeholders.</li>
+          </ul>
+        </li>
+
+        <li>
+          <div class="job-head">
+            <span class="ref-title">Federal Reserve Board of Governors</span>
+            <span class="when">June 2022 – July 2025</span>
+          </div>
+          <span class="ref-meta">Household &amp; Business Spending</span>
+          <div class="role"><span>Senior Research Assistant</span><span class="when">June 2023 – July 2025</span></div>
+          <div class="role"><span>Research Assistant</span><span class="when">June 2022 – June 2023</span></div>
+          <ul class="bullets">
+            <li>Supported staff economists producing Tealbook forecasts of household consumption and structures investment, testing the historical accuracy of alternative model specifications.</li>
+            <li>Led analysis and visualization of proprietary data on nonresidential structure plans and starts, contributing to a published FEDS Note and a Tealbook memo.</li>
+            <li>Led a team of 4 on programming for a forthcoming paper on the environmental impact of zoning, built on zoning shapefiles from 20+ cities.</li>
+            <li>Built a dashboard summarizing forecasts and high-frequency indicators for aggregate demand; maintained the underlying data and documentation.</li>
+            <li>Fact-checked the March 2023 Monetary Policy Report to Congress; held office hours for ECON-181 at Howard University.</li>
+          </ul>
+        </li>
+
+        <li>
+          <div class="job-head">
+            <span class="ref-title">Amherst College, Department of Economics</span>
+            <span class="when">Jan. 2020 – July 2021</span>
+          </div>
+          <span class="ref-meta">Amherst, MA</span>
+          <div class="role"><span>Research Assistant</span><span class="when">June 2020 – July 2021</span></div>
+          <div class="role"><span>Teaching Assistant, Macroeconomics</span><span class="when">Jan. – May 2020</span></div>
+          <ul class="bullets">
+            <li>Analyzed regional and state data on unemployment, wages, output and inflation; summarized research on monetary policy and trade shocks.</li>
+            <li>Compiled literature on Native American economic systems and historical economic discrimination in the U.S.</li>
+            <li>As Macroeconomics TA, held weekly office hours and graded assignments.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2 class="label"><span class="num">03</span>Education</h2>
+    <div class="body">
+      <div class="job-head">
+        <span class="ref-title">Amherst College</span>
+        <span class="when">2018 – 2022</span>
+      </div>
+      <span class="ref-meta">B.A. <em>magna cum laude</em>, Economics and Mathematics</span>
+      <span class="ref-meta">Honors Thesis: <a href="BeachThesis.pdf">“The Earned Income Tax Credit’s Intergenerational Impact on Education”</a></span>
+      <span class="ref-meta">QuestBridge Scholar</span>
+      <span class="ref-meta act"><span>Association of Amherst Students Senator</span><span class="when">Spring 2022</span></span>
+      <span class="ref-meta"><a href="https://youtu.be/-E2cgOkJkOY">Green Room Student Theater • Performance Director</a></span>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2 class="label"><span class="num">04</span>Publications</h2>
+    <div class="body">
+      <ul class="refs">
+        <li>
+          <span class="tag">FEDS Notes</span>
+          <a class="ref-title" href="https://doi.org/10.17016/2380-7172.3838">Wealth Heterogeneity and Consumer Spending</a>
+          <span class="ref-meta">With William Gamber and Patrick Moran. Board of Governors of the Federal Reserve System.<span class="print-hide-inline"> <a href="research.html">More research</a></span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2 class="label"><span class="num">05</span>Skills</h2>
+    <div class="body">
+      <dl class="skills">
+        <dt>Data</dt>
+        <dd>SQL · R · Python · Stata · BigQuery · dbt · Power BI · ArcGIS</dd>
+        <dt>Tools</dt>
+        <dd>Git · Jira · Bash · LaTeX · Microsoft Office · Adobe Suite</dd>
+        <dt>Policy</dt>
+        <dd>Briefings for nontechnical audiences · economic analysis · forecasting · regulatory review · electoral data</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="row contact-row">
+    <h2 class="label"><span class="num">06</span>Contact</h2>
+    <div class="body">
+      <p>For the full résumé or references, contact <a id="contact-email" data-u="em" data-d="hc.aebaramas" href="mailto:me@samarabea.ch">me@samarabea.ch</a>.</p>
+      <script>
+        (function () {
+          var a = document.getElementById('contact-email');
+          var r = function (s) { return s.split('').reverse().join(''); };
+          var e = r(a.dataset.u) + '@' + r(a.dataset.d);
+          a.href = 'mailto:' + e;
+          a.textContent = e;
+        })();
+      </script>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>Samara Beach · Washington, D.C.</span>
+    <span>Updated December 2026</span>
+  </footer>
+</main>
+
+</div>
+<script src="assets/theme.js"></script>
+
+</body>
+</html>

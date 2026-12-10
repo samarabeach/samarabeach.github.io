@@ -4,6 +4,7 @@ Personal website of Samara Beach, served by GitHub Pages at samarabea.ch.
 
 - `index.html`, `research.html`: Home and Research
 - `chart_portfolio.html`: Economic Chart Portfolio, the Economy page from Smardash
+- `resume.html`, `Samara_Beach_Resume.pdf`: Résumé page and its one-page PDF (printing the page with Cmd/Ctrl+P gives the same one-page layout)
 - `assets/site.css`: the Swiss grid look (light and dark), shared by every page
 - `assets/economy.css`, `assets/economy.js`: chart styles and code, from Smardash
 - `data/economy.json`: a saved copy of the FRED data the charts use
