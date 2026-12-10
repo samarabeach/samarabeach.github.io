@@ -34,7 +34,7 @@
     .site-nav { margin-bottom: 7pt; border-bottom-width: 1.5pt; }
     .site-nav .site-links, .site-nav .mode, .print-hide, .hero .lede, .site-foot { display: none !important; }
     .site-brand { padding: 0 0 4pt; font-size: 9pt; }
-    .site-nav::after { content: "Washington, D.C. · me@samarabea.ch · samarabea.ch"; font-size: 8.5pt; color: #555; padding-bottom: 4pt; align-self: flex-end; }
+    .print-contact { display: block !important; font-size: 8.5pt; color: #555; padding-bottom: 4pt; align-self: flex-end; }
     .hero { margin-bottom: 5pt; }
     .hero h1 { font-size: 24pt; }
     .row { padding: 3pt 0 5pt; border-top-width: 1.5pt; }
@@ -71,6 +71,7 @@
     <a class="site-link" href="chart_portfolio.html">Economic Chart Portfolio</a>
     <a class="site-link" href="resume.html" aria-current="page">Résumé</a>
   </div>
+  <span class="print-contact" style="display:none">Washington, D.C. · <span id="print-email">me [at] samarabea [dot] ch</span> · samarabea.ch</span>
   <div class="mode" role="group" aria-label="Color mode">
     <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
     <button type="button" data-mode="light" aria-pressed="false">Light</button>
@@ -203,7 +204,7 @@
   <section class="row contact-row">
     <h2 class="label"><span class="num">06</span>Contact</h2>
     <div class="body">
-      <p>For the full résumé or references, contact <a id="contact-email" data-u="em" data-d="hc.aebaramas" href="mailto:me@samarabea.ch">me@samarabea.ch</a>.</p>
+      <p>For the full résumé or references, contact <a id="contact-email" data-u="em" data-d="hc.aebaramas">me [at] samarabea [dot] ch</a>.</p>
       <script>
         (function () {
           var a = document.getElementById('contact-email');
@@ -211,6 +212,7 @@
           var e = r(a.dataset.u) + '@' + r(a.dataset.d);
           a.href = 'mailto:' + e;
           a.textContent = e;
+          document.getElementById('print-email').textContent = e;
         })();
       </script>
     </div>
