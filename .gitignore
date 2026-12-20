@@ -1,0 +1,3 @@
+# FRED API key for running scripts/update_economy_data.py locally; never commit it
+fred-api-key.txt
+__pycache__/

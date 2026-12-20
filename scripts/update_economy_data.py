@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Refresh data/economy.json for the Economic Chart Portfolio page.
 
-Pulls every series from FRED's public CSV download
-(https://fred.stlouisfed.org/graph/fredgraph.csv), which needs no API key,
-and writes them in the shape the page expects. Uses only the Python
-standard library.
+Pulls every series from the official FRED API (api.stlouisfed.org), the
+same one Smardash uses, and writes them in the shape the page expects.
+Uses only the Python standard library.
+
+The API key comes from the FRED_API_KEY environment variable (a repository
+secret in GitHub Actions) or, locally, from fred-api-key.txt in the repo
+root, the same file format Smardash reads. That file is gitignored.
 
     python3 scripts/update_economy_data.py
 
@@ -14,12 +17,12 @@ them from FRED's release tables and saves them in data/metro_series.json.
 Later runs reuse that file; pass --refresh-metros to rebuild it.
 """
 
-import csv
-import io
 import json
+import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -31,10 +34,11 @@ METRO_CACHE = ROOT / "data" / "metro_series.json"
 STATE_SHAPES = ROOT / "data" / "shapes" / "state_shapes.json"
 METRO_SHAPES = ROOT / "data" / "shapes" / "metro_shapes.json"
 
-FRED = "https://fred.stlouisfed.org"
+FRED = "https://fred.stlouisfed.org"  # website: only for the one-time metro ID lookup
+API = "https://api.stlouisfed.org/fred"
 NATIONAL_START = "2000-01-01"
 REGIONAL_START = "2019-01-01"
-BATCH = 12  # the CSV download returns at most 12 series per request
+API_PAUSE = 0.6  # seconds between API calls; FRED allows about 120 a minute
 
 # Personal periods shaded on every time chart (inclusive start, exclusive end).
 PERSONAL_PERIODS = [("At the Fed", "2022-06-30", "2025-07-25")]
@@ -115,6 +119,21 @@ METRO_RELEASE, METRO_SA_TABLE, METRO_NSA_TABLE = 113, 181413, 180976
 
 
 # ---------------------------------------------------------------- HTTP
+def api_key():
+    k = os.environ.get("FRED_API_KEY", "").strip()
+    if not k:
+        f = ROOT / "fred-api-key.txt"
+        if f.exists():
+            k = f.read_text(encoding="utf-8-sig").strip()
+            k = k.removeprefix("FRED_API_KEY=").strip().strip("\"'")
+    if not k:
+        sys.exit("No FRED API key: set FRED_API_KEY, or put the key in fred-api-key.txt in the repo root.")
+    return k
+
+
+KEY = None
+
+
 def get(url, tries=4):
     last = None
     for attempt in range(tries):
@@ -124,36 +143,31 @@ def get(url, tries=4):
             # Python's default User-Agent works; FRED drops some custom ones.
             with urllib.request.urlopen(url, timeout=120) as r:
                 return r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            try:
+                body = json.loads(body).get("error_message", body)
+            except ValueError:
+                pass
+            last = f"HTTP {e.code}: {body[:200]}"
+            if e.code != 429 and e.code < 500:
+                break  # bad key or bad series: retrying won't help
         except Exception as e:  # noqa: BLE001 - retry anything network-ish
             last = e
-    raise RuntimeError(f"could not fetch {url}: {last}")
+    safe = url.replace(KEY, "***") if KEY else url
+    raise RuntimeError(f"could not fetch {safe}: {last}")
 
 
-def fred_csv(ids, start, transformation=None, quarterly=False):
-    """Return {series_id: {date: float|None}} for one or more series."""
-    q = {"id": ",".join(ids), "cosd": ",".join([start] * len(ids))}
+def fred_series(sid, start, transformation=None, quarterly=False):
+    """Return {date: float|None} for one series, from the FRED API."""
+    q = {"series_id": sid, "observation_start": start, "api_key": KEY, "file_type": "json"}
     if transformation and transformation != "lin":
-        q["transformation"] = ",".join([transformation] * len(ids))
+        q["units"] = transformation
     if quarterly:
-        q["fq"] = ",".join(["Quarterly"] * len(ids))
-        q["fam"] = ",".join(["avg"] * len(ids))
-    text = get(f"{FRED}/graph/fredgraph.csv?" + urllib.parse.urlencode(q, safe=","))
-    rows = list(csv.reader(io.StringIO(text)))
-    if not rows or rows[0][0] not in ("observation_date", "DATE"):
-        raise RuntimeError(f"unexpected CSV for {ids}: {text[:200]}")
-    # columns are named like CPIAUCSL or CPIAUCSL_PC1; match by name, never by position
-    cols = {h.split("_")[0]: i for i, h in enumerate(rows[0]) if i}
-    missing = [sid for sid in ids if sid not in cols]
-    if missing:
-        raise RuntimeError(f"FRED left out {missing} (it returns at most {BATCH} series per request)")
-    out = {sid: {} for sid in ids}
-    for row in rows[1:]:
-        d = row[0]
-        if d < start:
-            continue
-        for sid in ids:
-            out[sid][d] = num(row[cols[sid]])
-    return out
+        q["frequency"], q["aggregation_method"] = "q", "avg"
+    data = json.loads(get(f"{API}/series/observations?" + urllib.parse.urlencode(q)))
+    time.sleep(API_PAUSE)
+    return {o["date"]: num(o["value"]) for o in data.get("observations", []) if o["date"] >= start}
 
 
 def num(v):
@@ -183,7 +197,7 @@ def pull_national():
     for name, cols in NATIONAL.items():
         vals = []
         for col, sid, tr, quarterly in cols:
-            vals.append(fred_csv([sid], NATIONAL_START, tr, quarterly)[sid])
+            vals.append(fred_series(sid, NATIONAL_START, tr, quarterly))
         dates = sorted(set().union(*vals))
         rows = [{"date": d, **{c[0]: vals[i].get(d) for i, c in enumerate(cols)}} for d in dates]
         out[name] = trim_tail(rows, [c[0] for c in cols])
@@ -194,7 +208,7 @@ def pull_national():
 def pull_indicators():
     out = []
     for sid, group, title, note, tr, unit, scale, dec, freq, ref, ref_label in INDICATORS:
-        series = fred_csv([sid], NATIONAL_START, tr)[sid]
+        series = fred_series(sid, NATIONAL_START, tr)
         obs = []
         for d in sorted(series):
             v = series[d]
@@ -216,7 +230,7 @@ def pull_indicators():
 
 
 def pull_shading():
-    rec = fred_csv(["USREC"], "1999-01-01")["USREC"]
+    rec = fred_series("USREC", "1999-01-01")
     out, start, last = [], None, None
     for d in sorted(rec):
         on = rec[d] == 1
@@ -247,11 +261,7 @@ def month_range(start, end):
 
 def pull_regional(areas, key, name_key):
     """areas: [{key: code, name_key: name, series_id: id}] -> compact {dates, areas}."""
-    vals = {}
-    ids = [a["series_id"] for a in areas]
-    for i in range(0, len(ids), BATCH):
-        vals.update(fred_csv(ids[i:i + BATCH], REGIONAL_START))
-        time.sleep(0.5)
+    vals = {a["series_id"]: fred_series(a["series_id"], REGIONAL_START) for a in areas}
     last = max((d for s in vals.values() for d, v in s.items() if v is not None), default=REGIONAL_START)
     dates = month_range(REGIONAL_START, last)
     return {
@@ -314,9 +324,11 @@ def metro_areas(refresh=False):
 
 
 def main():
+    global KEY
     refresh = "--refresh-metros" in sys.argv
+    KEY = api_key()
     t0 = time.time()
-    print("Pulling from FRED (public CSV download, no key)…")
+    print("Pulling from the FRED API…")
     datasets = pull_national()
     datasets["indicators"] = pull_indicators()
     datasets["shading"] = pull_shading()
