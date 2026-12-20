@@ -1,6 +1,6 @@
 # Refreshes data/economy.json for the Economic Chart Portfolio every Saturday,
 # and whenever it's started by hand (Actions tab → Update economy data → Run workflow).
-# FRED's public CSV download needs no API key, so no secrets are involved.
+# Uses the FRED API; the key lives in the repository secret FRED_API_KEY.
 name: Update economy data
 
 on:
@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
 
       - name: Pull from FRED
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 scripts/update_economy_data.py
 
       - name: Commit the new data
